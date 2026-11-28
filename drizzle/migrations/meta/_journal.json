@@ -407,6 +407,13 @@
       "when": 1795441000000,
       "tag": "0058_disjuntor_simulado_trava_real",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1795442000000,
+      "tag": "0059_indicador_filtro_lateral_confirmacao_20",
+      "breakpoints": true
     }
   ]
 }

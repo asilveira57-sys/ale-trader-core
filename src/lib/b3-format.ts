@@ -115,6 +115,7 @@ export const FREIO_LABEL: Record<string, string> = {
   grupo: "Freio de grupo",
   protecao_resultado: "Proteção de resultado",
   setup_invalido: "sem setup da modalidade",
+  lateral: "Mercado lateral (filtro do indicador)",
   disjuntor_simulado: "Disjuntor do simulado disparou (real sem novas entradas)",
 };
 // Ordem fixa na tela e na cópia: do mais frequente ao menos.

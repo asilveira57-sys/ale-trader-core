@@ -1,6 +1,7 @@
 // B3 Day Trade — Fase 2.5: simulação comparativa dos 3 modos
 import { createServerFn } from "@tanstack/react-start";
 import { rootSymbol, FREIO_LABEL } from "./b3-format";
+import { avaliarFiltroLateral } from "./b3-filtro-lateral";
 import { buildCockpitFilter, cockpitKeep, cockpitRootSymbol } from "./b3-cockpit-filter";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -5118,6 +5119,42 @@ async function runB3SimulationTickInner(
           freiosBarrandoReal = [...freiosBarrandoReal, "setup_invalido"];
           espelhoBarradoPorFreio = true;
           entradaSobLiberacao = false;
+        }
+      }
+
+      // ── FILTRO DE MERCADO LATERAL DO INDICADOR (28/11/2026, livreto 159) ──
+      // Só quando a entrada vai acontecer (comitê aprovou ou sinal confirmado).
+      // Entrada em mercado lateral vira freio EM SOMBRA `lateral`: a ordem
+      // simulada entra marcada (contrafactual medível) e o real é barrado.
+      if ((cfg as any).ind_filtro_lateral === true
+        && String((cfg as any).entry_style ?? "indicador") === "indicador"
+        && (decision.final === "approved" || pendSimPronto)
+        && !freiosNaSombra.includes("lateral")) {
+        const lat = avaliarFiltroLateral({
+          candles: m1Candles as any[], nowMs: Date.now(), side: effectiveSide,
+          preco: Number((localCtx as any)?.price ?? ctx.price),
+          stopPts: Number(setupInfo?.stop_pts_override ?? cfg.stop_pts ?? 0),
+          cfg: {
+            erJanela: Number((cfg as any).ind_lateral_er_janela ?? 30),
+            erMin: Number((cfg as any).ind_lateral_er_min ?? 0.10),
+            faixaJanela: Number((cfg as any).ind_lateral_faixa_janela ?? 90),
+            faixaStops: Number((cfg as any).ind_lateral_faixa_stops ?? 3),
+            bordaPct: Number((cfg as any).ind_lateral_borda_pct ?? 0.90),
+          },
+        });
+        if (lat.lateral) {
+          freiosNaSombra.push("lateral");
+          entradaEmSombra = true;
+          freiosBarrandoReal = [...freiosBarrandoReal, "lateral"];
+          espelhoBarradoPorFreio = true;
+          entradaSobLiberacao = false;
+          entryStageRows.push({
+            user_id: userId, simulation_run_id: runId, simulation_mode_id: m.id, mode,
+            symbol: asset.symbol, entry_style: "indicador",
+            estagio: "filtro_lateral_sombra",
+            motivo: `Filtro lateral (SOMBRA — entrada liberada no simulado, real barrado): ${lat.motivo}`.slice(0, 500),
+            detalhe: { sombra: true, side: effectiveSide, eficiencia: lat.eficiencia, faixa_pts: lat.faixa_pts, posicao: lat.posicao },
+          });
         }
       }
 
