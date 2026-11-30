@@ -19,6 +19,13 @@ export async function lerCarteira(supabase: any, userId: string) {
   // Data de corte: data do lançamento mais recente. Só o resultado POSTERIOR
   // a ela conta; ordens fechadas antes ou no dia já estão embutidas no valor declarado.
   const dataCorte: string | null = lanc && lanc.length > 0 ? String(lanc[0].data) : null;
+  // Corte por INSTANTE (30/11/2026): o lançamento é uma fotografia do saldo no
+  // momento em que foi feito. Se foi lançado no próprio dia da data, vale o
+  // horário do lançamento (ordens do mesmo dia fechadas depois dele contam);
+  // se foi lançado depois (data retroativa), vale o fim daquele dia em Brasília.
+  const fimDoDiaBrt = (d: string) => Date.parse(`${d}T23:59:59.999-03:00`);
+  const corteMs: number | null = dataCorte == null ? null
+    : Math.min(Date.parse(String(lanc![0].criado_em)), fimDoDiaBrt(dataCorte));
   let realizado = 0;
   let ordens = 0;
   let realizadoHistorico = 0;
@@ -30,7 +37,7 @@ export async function lerCarteira(supabase: any, userId: string) {
     if (error) throw new Error(`ordens reais: ${error.message}`);
     for (const r of rows ?? []) {
       const v = Number(r.net_result_brl ?? 0);
-      const posterior = dataCorte != null && String(r.exit_time).slice(0, 10) > dataCorte;
+      const posterior = corteMs != null && Date.parse(String(r.exit_time)) > corteMs;
       if (posterior) { realizado += v; ordens++; if (r.net_result_brl == null) semResultado++; }
       else { realizadoHistorico += v; ordensHistorico++; }
     }
@@ -41,6 +48,7 @@ export async function lerCarteira(supabase: any, userId: string) {
     lancamentos: lanc ?? [],
     declarado_brl: Math.round(declarado * 100) / 100,
     data_corte: dataCorte,
+    corte_em: corteMs == null ? null : new Date(corteMs).toISOString(),
     realizado_brl: Math.round(realizado * 100) / 100,
     ordens_fechadas: ordens,
     ordens_sem_resultado: semResultado,

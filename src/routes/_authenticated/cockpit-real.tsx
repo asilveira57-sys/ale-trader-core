@@ -898,9 +898,9 @@ function CockpitRealPage() {
         <div className="grid grid-cols-2 gap-2">
           <Tile label="Resultado do dia" value={resultUnknown ? "DESCONHECIDO" : SIGNED_BRL(today.total_brl ?? 0)} sub={`realizado ${SIGNED_BRL(today.realized_brl ?? 0)}`} cls={resultUnknown ? "text-warning" : money(today.total_brl)} />
           <Tile
-            label="Saldo da conta"
-            value={today.saldo_conta_brl != null ? BRL(today.saldo_conta_brl) : today.saldo_estimado_brl == null ? "—" : BRL(today.saldo_estimado_brl)}
-            sub={today.saldo_conta_brl != null ? "reportado" : "estimado"}
+            label="Saldo da carteira"
+            value={(today as any).carteira_brl != null ? BRL(Number((today as any).carteira_brl) + Number(today.unrealized_brl ?? 0)) : "—"}
+            sub={`carteira do sistema${today.saldo_conta_brl != null ? ` · MT5 ${BRL(today.saldo_conta_brl)} (só conferência)` : ""}`}
           />
         </div>
 
@@ -1084,16 +1084,12 @@ function CockpitRealPage() {
         />
         <Tile label={per && per.single_day === false ? "Total do período" : "Total do dia"} value={resultUnknown ? "DESCONHECIDO" : SIGNED_BRL(today.total_brl ?? 0)} sub={resultUnknown ? "apuração incompleta" : PCT(today.total_pct)} cls={resultUnknown ? "text-warning" : money(today.total_brl)} />
         <Tile
-          label="Saldo da conta"
+          label="Saldo da carteira"
           value={
-            today.saldo_conta_brl != null ? BRL(today.saldo_conta_brl)
+            (today as any).carteira_brl != null ? BRL(Number((today as any).carteira_brl) + Number(today.unrealized_brl ?? 0))
               : today.saldo_estimado_brl == null ? "—" : BRL(today.saldo_estimado_brl)
           }
-          sub={
-            today.saldo_conta_brl != null
-              ? `reportado pelo executor${today.capital_liquido_brl != null ? ` · líquido ${BRL(today.capital_liquido_brl)}` : ""}`
-              : "estimado pelo capital cadastrado — executor não reportou"
-          }
+          sub={`carteira do sistema${today.saldo_conta_brl != null ? ` · MT5 ${BRL(today.saldo_conta_brl)} (só conferência)` : ""}`}
         />
         <Tile
           label="Ordens do dia"

@@ -369,6 +369,11 @@ export const getB3RealCockpit = createServerFn({ method: "GET" })
       ? positions.reduce((a, p) => a + (p.unrealized_brl ?? 0), 0)
       : 0;
     const capital = Number((tset as any)?.capital_disponivel_brl ?? 0) || null;
+    let carteiraOperacional: number | null = null;
+    try {
+      const { lerCarteira } = await import("./b3-carteira.server");
+      carteiraOperacional = (await lerCarteira(supabase, userId)).capital_operacional_brl;
+    } catch (e) { console.error("[cockpit-real] carteira:", (e as Error).message); }
     const pct = (v: number) => (capital && capital > 0 ? v / capital : null);
     const lastWin = [...tradesToday].reverse().find((t) => (t.result_brl ?? 0) > 0) ?? null;
     const lastTrade = tradesToday[tradesToday.length - 1] ?? null;
@@ -389,6 +394,9 @@ export const getB3RealCockpit = createServerFn({ method: "GET" })
       capital_liquido_brl: broker.equity_brl,
       margem_livre_brl: broker.free_margin_brl,
       saldo_estimado_brl: capital == null ? null : capital + realizedBrl + unrealizedBrl,
+      // Saldo que vale (dono 26/11 e 30/11): carteira do sistema = lançamentos +
+      // realizado das ordens reais depois do último lançamento. O MT5 é só conferência.
+      carteira_brl: carteiraOperacional,
       closed_count: tradesToday.length,
       wins: tradesToday.filter((t) => (t.result_brl ?? 0) > 0).length,
       losses: tradesToday.filter((t) => (t.result_brl ?? 0) < 0).length,

@@ -442,6 +442,13 @@
       "when": 1795446000000,
       "tag": "0063_real_teto_30_pa_sc_producao",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1795447000000,
+      "tag": "0064_carteira_real_foto_30_11",
+      "breakpoints": true
     }
   ]
 }
