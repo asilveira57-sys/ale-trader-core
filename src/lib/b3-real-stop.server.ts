@@ -54,7 +54,7 @@ export async function loadRealSizing(supabase: SupabaseClient, userId: string, r
     // vencido fica no banco (histórico), mas não contamina número vivo.
     supabase
       .from("b3_simulation_runs")
-      .select("id, symbol, status, started_at")
+      .select("id, symbol, status, started_at, variant")
       .eq("user_id", userId)
       .eq("status", "running")
       .order("started_at", { ascending: false }),
@@ -89,7 +89,9 @@ export async function loadRealSizing(supabase: SupabaseClient, userId: string, r
   for (const s of (settingsData ?? []) as any[]) {
     const run = runById.get(String(s.simulation_run_id));
     if (!run) continue;
-    const k = key(String(run.symbol), String(s.entry_style ?? "indicador"), String(s.mode));
+    // A modalidade é a da EXECUÇÃO (run.variant): o PA SC roda com entry_style
+    // "price_action", mas a autorização real é "price_action_sc" (30/11/2026).
+    const k = key(String(run.symbol), String(run.variant ?? s.entry_style ?? "indicador"), String(s.mode));
     if (!cfgByKey.has(k)) cfgByKey.set(k, s); // runs já vêm da mais recente para a mais antiga
   }
 
