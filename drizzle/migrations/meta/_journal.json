@@ -428,6 +428,13 @@
       "when": 1795444000000,
       "tag": "0061_real_teto_perda_20",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1795445000000,
+      "tag": "0062_real_piso_pico_14",
+      "breakpoints": true
     }
   ]
 }
