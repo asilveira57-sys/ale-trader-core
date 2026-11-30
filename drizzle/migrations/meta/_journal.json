@@ -421,6 +421,13 @@
       "when": 1795443000000,
       "tag": "0060_magic_valido_sc",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1795444000000,
+      "tag": "0061_real_teto_perda_20",
+      "breakpoints": true
     }
   ]
 }
