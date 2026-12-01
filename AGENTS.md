@@ -37,3 +37,4 @@
 - Sinal do PRICE ACTION que fica pendente de confirmação guarda `setup_nome` (setup do instante do sinal). Quando confirma, o portão `exigir_setup_valido` usa esse nome, não o classificador do tique da confirmação.
 - Motivo: reclassificar depois de o preço andar 15% do stop a favor marcava `setup_invalido` em quase toda entrada confirmada (224 entradas, +R$ 4.493 barradas de 11/11 a 01/12, também no real).
 - Indicador NÃO mudou (efeito medido ≈ zero: 592 entradas, −594). Conferir após 5 pregões (08/12).
+- 01/12/2026 (noite): setup congelado na confirmação vale para `price_action`, `vwap` e `mean_reversion` (não para rompimento/range: lá a trava barrava perdedoras). Filtro lateral (`ind_filtro_lateral`) passa a valer também para `rompimento`, usado só com o critério de eficiência (`ind_lateral_faixa_stops = 0`). Reversão à média com alvo na média aceita `mr_min_evidencias` (nulo = todas as 3).

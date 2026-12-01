@@ -470,6 +470,13 @@
       "when": 1796162000000,
       "tag": "0067_wdo_pa_confirmacao_10",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1796163000000,
+      "tag": "0068_win_vwap_mr_rompimento_rodada1",
+      "breakpoints": true
     }
   ]
 }

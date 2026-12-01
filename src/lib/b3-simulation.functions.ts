@@ -2328,7 +2328,11 @@ async function runB3SimulationTickInner(
 
     const failedSoft = soft.filter((s) => !s.pass).map((s) => s.label);
     // Com alvo na média sobram as 3 evidências de exaustão: exige todas (candle de exaustão é essencial).
-    const minHits = alvoNaMedia ? soft.length : Number((cfg as any).setup_min_soft_hits_mr ?? 3);
+    // 01/12/2026: `mr_min_evidencias` (por robô) permite exigir 2 das 3; nulo = todas.
+    const minEvid = Number((cfg as any).mr_min_evidencias);
+    const minHits = alvoNaMedia
+      ? (Number.isFinite(minEvid) && minEvid > 0 ? Math.min(soft.length, Math.round(minEvid)) : soft.length)
+      : Number((cfg as any).setup_min_soft_hits_mr ?? 3);
     const hits = soft.length - failedSoft.length;
     const softOk = hits >= minHits;
     Object.assign(details, { soft_hits: hits, soft_total: soft.length, soft_min_hits: minHits, soft_failed: failedSoft });
@@ -5116,8 +5120,12 @@ async function runB3SimulationTickInner(
         // 224 entradas, +R$ 4.493 barradas de 11/11 a 01/12. O sinal só vira
         // pendente se o setup era válido; pendente antigo sem o campo é tratado
         // como válido. No indicador nada muda (efeito medido ≈ zero: −594 em 592).
+        // 01/12/2026 (noite): vale também para VWAP e reversão à média — nessas a
+        // confirmação é o preço andar em direção à média, o que por construção
+        // encolhe o afastamento e faz o tique da confirmação "perder" o setup.
+        // Rompimento e range NÃO: lá a trava na confirmação barrou entradas perdedoras.
         const congelaSetupPA = !!pendSimPronto
-          && String((cfg as any).entry_style ?? "") === "price_action";
+          && ["price_action", "vwap", "mean_reversion"].includes(String((cfg as any).entry_style ?? ""));
         const setupNome = congelaSetupPA
           ? String((pendSimPronto as any)?.setup_nome ?? "setup_do_sinal").trim()
           : String(setupInfo?.name ?? "").trim();
@@ -5136,8 +5144,12 @@ async function runB3SimulationTickInner(
       // Só quando a entrada vai acontecer (comitê aprovou ou sinal confirmado).
       // Entrada em mercado lateral vira freio EM SOMBRA `lateral`: a ordem
       // simulada entra marcada (contrafactual medível) e o real é barrado.
+      // 01/12/2026: também no ROMPIMENTO (só o critério de eficiência; faixa
+      // desligada com ind_lateral_faixa_stops = 0, porque rompimento entra na
+      // borda por definição).
+      const estiloLateral = String((cfg as any).entry_style ?? "indicador");
       if ((cfg as any).ind_filtro_lateral === true
-        && String((cfg as any).entry_style ?? "indicador") === "indicador"
+        && (estiloLateral === "indicador" || estiloLateral === "rompimento")
         && (decision.final === "approved" || pendSimPronto)
         && !freiosNaSombra.includes("lateral")) {
         const lat = avaliarFiltroLateral({
@@ -5160,7 +5172,7 @@ async function runB3SimulationTickInner(
           entradaSobLiberacao = false;
           entryStageRows.push({
             user_id: userId, simulation_run_id: runId, simulation_mode_id: m.id, mode,
-            symbol: asset.symbol, entry_style: "indicador",
+            symbol: asset.symbol, entry_style: estiloLateral,
             estagio: "filtro_lateral_sombra",
             motivo: `Filtro lateral (SOMBRA — entrada liberada no simulado, real barrado): ${lat.motivo}`.slice(0, 500),
             detalhe: { sombra: true, side: effectiveSide, eficiencia: lat.eficiencia, faixa_pts: lat.faixa_pts, posicao: lat.posicao },
