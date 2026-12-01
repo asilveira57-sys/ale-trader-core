@@ -456,6 +456,13 @@
       "when": 1796150000000,
       "tag": "0065_rolagem_wdo_bit_e_calibracao_wdo_rodada1",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1796151000000,
+      "tag": "0066_calibracao_bit_rodada1",
+      "breakpoints": true
     }
   ]
 }
