@@ -165,9 +165,13 @@ export const readReguaRobos = createServerFn({ method: "GET" })
 
     let status: ReguaRobos["status"]; let mensagem: string;
     const fmt = (v: number) => `R$ ${Math.round(v).toLocaleString("pt-BR")}`;
-    if (carteira < atual.capital_minimo) {
+    if (carteira < atual.capital_minimo && extraAtual > 0) {
       status = "abaixo";
       mensagem = `Carteira ${fmt(carteira)} abaixo do mínimo da configuração atual (${fmt(atual.capital_minimo)}). Desça um degrau.`;
+    } else if (carteira < atual.capital_minimo) {
+      // Degrau 0 (todos com 1 contrato): não há degrau para descer. Só informa.
+      status = "aguardando";
+      mensagem = `Carteira ${fmt(carteira)} · base da régua (todos com 1 contrato) pede ${fmt(atual.capital_minimo)} — faltam ${fmt(atual.capital_minimo - carteira)}. Próximo degrau: ${proximo ? fmt(proximo.capital_minimo) : "—"}.`;
     } else if (!proximo) {
       status = "topo"; mensagem = `Carteira ${fmt(carteira)}: todos os robôs já estão no topo da régua.`;
     } else if (fechamentos.length >= data.fechamentos && fechamentos.every((f) => f.carteira >= proximo.capital_minimo)) {

@@ -53,9 +53,6 @@ export function CarteiraRealPanel({ apuracao }: { apuracao?: any }) {
           {(c as any).ordens_sem_resultado} ordens sem resultado reconciliado — o capital pode estar incompleto
         </div>
       )}
-      <div className="text-xs text-muted-foreground">
-        Histórico anterior à declaração (não entra na conta do capital): {BRL(c.realizado_historico_brl)} apurado (resultado histórico pode estar incompleto) em {c.ordens_fechadas_historico} ordens.
-      </div>
       <div className="text-sm">
         <div className="font-semibold">Contratos que o capital sustenta</div>
         <ul>{c.capacidade.map((a) => (
@@ -64,6 +61,12 @@ export function CarteiraRealPanel({ apuracao }: { apuracao?: any }) {
             {a.minimo_brl != null && <span className="text-muted-foreground"> · mínimo {BRL(a.minimo_brl)} (margem {BRL(a.margem_brl)} × 1,30)</span>}
           </li>
         ))}</ul>
+      </div>
+      <details className="rounded border border-border/60 p-2">
+        <summary className="cursor-pointer text-sm font-semibold text-muted-foreground">Lançamentos, conferência MT5 e histórico ({c.lancamentos.length})</summary>
+        <div className="mt-2 space-y-3">
+      <div className="text-xs text-muted-foreground">
+        Histórico anterior à declaração (não entra na conta do capital): {BRL(c.realizado_historico_brl)} apurado (resultado histórico pode estar incompleto) em {c.ordens_fechadas_historico} ordens.
       </div>
       <div className="rounded bg-muted/40 p-2 text-sm">
         <div>Conferência MT5: patrimônio {c.mt5.patrimonio_brl == null ? "—" : BRL(c.mt5.patrimonio_brl)} · capital operacional {unknown ? "DESCONHECIDO" : BRL(c.capital_operacional_brl)} · diferença {unknown ? "DESCONHECIDA" : c.diferenca_brl == null ? "—" : BRL(c.diferenca_brl)}</div>
@@ -91,6 +94,8 @@ export function CarteiraRealPanel({ apuracao }: { apuracao?: any }) {
           ))}
         </tbody>
       </table>
+        </div>
+      </details>
     </section>
   );
 }

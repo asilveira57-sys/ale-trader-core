@@ -144,7 +144,7 @@ function TradeTotals({ rows, note }: { rows: any[]; note?: string }) {
 const VARIANT_LABEL: Record<string, string> = {
   indicador: "indicador", price_action: "price action",
   mean_reversion: "reversão à média", range: "faixa", rompimento: "rompimento",
-  pullback: "repique", vwap: "VWAP",
+  pullback: "repique", vwap: "VWAP", price_action_sc: "price action SC",
 };
 
 const STATUS_LABEL: Record<string, string> = {
@@ -868,9 +868,14 @@ function CockpitRealPage() {
           brokerPositions.map((p) => (
             <div key={`m-${p.symbol}-${p.ticket ?? p.magic_number}`} className="rounded-xl border-2 border-rose-500/60 bg-rose-500/10 p-3">
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
-                <p className="min-w-0 truncate text-xl font-black tracking-tight">
-                  {sideLabel(p.side)} {p.quantity}x {p.symbol}
-                </p>
+                <div className="min-w-0">
+                  <p className="truncate text-2xl font-black tracking-tight text-foreground">
+                    {p.mode ? apelidos.nick(p.mode) : `magic ${p.magic_number ?? "?"}`}
+                  </p>
+                  <p className="truncate text-[12px] font-semibold text-muted-foreground">
+                    {p.variant ? (VARIANT_LABEL[p.variant] ?? p.variant) : "robô não identificado"} · {sideLabel(p.side)} {p.quantity}x {p.symbol}
+                  </p>
+                </div>
                 <p className={`shrink-0 text-xl font-black ${money(p.profit_brl)}`}>
                   {p.profit_brl == null ? "—" : SIGNED_BRL(p.profit_brl)}
                 </p>
@@ -1149,8 +1154,10 @@ function CockpitRealPage() {
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="text-lg font-black tracking-tight">
-                          {sideLabel(p.side)} {p.quantity}x {p.symbol}
+                          {p.mode ? apelidos.nick(p.mode) : `magic ${p.magic_number ?? "?"}`}
+                          <span className="ml-2 text-sm font-semibold text-muted-foreground">{p.variant ? (VARIANT_LABEL[p.variant] ?? p.variant) : ""}</span>
                         </p>
+                        <p className="text-sm font-bold">{sideLabel(p.side)} {p.quantity}x {p.symbol}</p>
                         <p className="text-[11px] text-muted-foreground">
                           {assetLabel(p.root)}
                           {p.magic_number ? ` · magic ${p.magic_number}` : ""}
@@ -1746,7 +1753,7 @@ function CockpitRealPage() {
                 {brokerPositions.length ? (
                   brokerPositions.map((p) => (
                     <p key={`z-${p.symbol}-${p.ticket ?? p.magic_number}`} className="text-sm font-semibold text-foreground">
-                      {sideLabel(p.side === "buy" ? "sell" : "buy")} {p.quantity}x {p.symbol} a mercado, resultado atual{" "}
+                      {p.mode ? `${apelidos.nick(p.mode)}: ` : ""}{sideLabel(p.side === "buy" ? "sell" : "buy")} {p.quantity}x {p.symbol} a mercado, resultado atual{" "}
                       <span className={money(p.profit_brl)}>{p.profit_brl == null ? "—" : SIGNED_BRL(p.profit_brl)}</span>
                     </p>
                   ))

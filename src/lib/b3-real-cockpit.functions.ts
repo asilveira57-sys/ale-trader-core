@@ -186,6 +186,14 @@ export const getB3RealCockpit = createServerFn({ method: "GET" })
 
     // ── 3b. Verdade da corretora + divergência contra o livro por comandos ──
     const broker = buildBrokerState(brokerRow as any, ledger.positions, profileFor, nowMs);
+    // 01/12/2026: cada posição da corretora carrega o robô (pelo magic) para a tela
+    // mostrar o apelido — no celular o dono não sabia quem estava na ordem aberta.
+    const roboPorMagic = new Map<number, { variant: string; mode: string }>();
+    {
+      const { data: am } = await (supabase as any).from("b3_prd_authorizations")
+        .select("magic_number, variant, mode").eq("user_id", userId);
+      for (const a of (am ?? []) as any[]) if (a.magic_number) roboPorMagic.set(Number(a.magic_number), { variant: a.variant, mode: a.mode });
+    }
 
     // POSIÇÃO ABERTA SÓ CONTA SE A CORRETORA CONFIRMAR (04/09/2026).
     // O livro por comandos podia manter uma posição "aberta" para sempre quando
@@ -687,7 +695,7 @@ export const getB3RealCockpit = createServerFn({ method: "GET" })
       no_movement: dayOrders.length === 0 && tradesToday.length === 0,
       real_state: realState,
       executor,
-      broker,
+      broker: { ...broker, positions: (broker.positions ?? []).map((p: any) => ({ ...p, variant: roboPorMagic.get(Number(p.magic_number))?.variant ?? null, mode: roboPorMagic.get(Number(p.magic_number))?.mode ?? null })) },
       positions,
       day_orders: dayOrders,
       day_trades: dayTrades,
