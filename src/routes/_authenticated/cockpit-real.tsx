@@ -27,6 +27,7 @@ import { RouteErrorFallback } from "@/components/RouteErrorFallback";
 import { AppErrorBoundary } from "@/components/AppErrorBoundary";
 import { realTime, realDuration } from "@/lib/b3-safe-date";
 import { CarteiraRealPanel } from "@/components/b3/CarteiraRealPanel";
+import { ReguaAviso } from "@/components/b3/ReguaAviso";
 import { realResultText } from "@/lib/b3-real-apuracao";
 import { BRL, SIGNED_BRL, PX, openSinceText, assetLabel } from "@/lib/b3-format";
 import {
@@ -974,6 +975,7 @@ function CockpitRealPage() {
 
       <div className="mt-2"><AppErrorBoundary><DisjuntorManualPanel apuracao={today} /></AppErrorBoundary></div>
       <div className="mt-2"><AppErrorBoundary><CarteiraRealPanel apuracao={today} /></AppErrorBoundary></div>
+      <div className="mt-2"><AppErrorBoundary><ReguaAviso /></AppErrorBoundary></div>
       <Button variant="outline" className="mt-3 min-h-11" disabled={!d} onClick={() => copiarTexto(`Cockpit Real · ${per?.label ?? 'sem registro'}\n${JSON.stringify(d, (_key, value) => value == null ? 'sem registro' : value, 2)}`)}><Copy className="mr-2 size-4" />Copiar leitura completa</Button>
 
       <header className="mt-3 hidden flex-wrap items-start justify-between gap-3 md:flex">

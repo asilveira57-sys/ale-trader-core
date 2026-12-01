@@ -149,6 +149,7 @@ const PRINCIPAL_NAV = [
   // (ver claude/revisao-telas-menu.md); as rotas continuam existindo.
   { to: "/b3-cockpit", label: "Cockpit (todos os robôs)", icon: LayoutGrid },
   { to: "/b3-robos-indicados", label: "Robôs indicados", icon: Trophy },
+  { to: "/b3-regua-robos", label: "Régua de contratos", icon: Gauge },
   { to: "/cockpit-real", label: "Cockpit Real (dinheiro real)", icon: Smartphone },
   { to: "/b3-autorizacoes-reais", label: "B3 — Automações Reais", icon: ShieldAlert },
   { to: "/b3-ficha-dia", label: "Extrato do dia", icon: Table2 },
