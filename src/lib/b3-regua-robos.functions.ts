@@ -4,7 +4,7 @@
 //   capital mínimo do degrau = pico de contratos abertos juntos × margem do ativo
 //                              + reserva × max(|maior queda|, |pior dia|)
 // sobre as ordens simuladas que valeram (com freio, por 1 contrato) dos robôs
-// que estão no real, nos últimos N pregões. É só leitura e aviso: nada aqui
+// que estão no real, de 11/11/2026 em diante (base oficial do dono). É só leitura e aviso: nada aqui
 // muda contrato de robô. A decisão de subir ou descer é sempre manual.
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -62,7 +62,10 @@ function avaliar(ordens: Array<{ chave: string; et: number; xt: number; dia: str
 export const readReguaRobos = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({
-    pregoes: z.number().int().min(5).max(120).default(15),
+    // Base oficial do dono (01/12/2026): só de 11/11/2026 em diante — antes disso a
+    // ferramenta era outra. `pregoes` nulo = tudo desde `desde`.
+    desde: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).default("2026-11-11"),
+    pregoes: z.number().int().min(5).max(250).nullable().default(null),
     passo: z.number().int().min(1).max(6).default(2),
     reserva: z.number().min(1).max(6).default(3),
     fechamentos: z.number().int().min(1).max(10).default(3),
@@ -86,7 +89,7 @@ export const readReguaRobos = createServerFn({ method: "GET" })
     const qtdAtual = new Map(auths.map((a) => [chave(a.variant, a.mode), Math.max(1, Number(a.max_qty ?? 1))]));
 
     // Ordens simuladas que valeram, por 1 contrato, dos robôs do real.
-    const desde = new Date(Date.now() - (data.pregoes * 2 + 15) * 86400_000).toISOString();
+    const desde = new Date(`${data.desde}T00:00:00-03:00`).toISOString();
     const runs = new Map<string, string>();
     const { data: rs } = await supabase.from("b3_simulation_runs").select("id, variant, symbol").eq("user_id", userId).like("symbol", `${ativo}%`);
     for (const r of (rs ?? []) as any[]) runs.set(r.id, r.variant ?? "indicador");
@@ -105,7 +108,8 @@ export const readReguaRobos = createServerFn({ method: "GET" })
       .filter((o) => !o.bloqueado_na_sombra && o.exit_time && runs.has(o.simulation_run_id))
       .map((o) => ({ chave: chave(runs.get(o.simulation_run_id)!, o.mode), et: Date.parse(o.entry_time), xt: Date.parse(o.exit_time), dia: dia(o.entry_time), res: Number(o.net_result_brl) }))
       .filter((o) => qtdAtual.has(o.chave));
-    const dias = [...new Set(todas.map((o) => o.dia))].sort().slice(-data.pregoes);
+    const diasTodos = [...new Set(todas.map((o) => o.dia))].filter((d) => d >= data.desde).sort();
+    const dias = data.pregoes ? diasTodos.slice(-data.pregoes) : diasTodos;
     const corte = dias[0] ?? "9999";
     const ordens = todas.filter((o) => o.dia >= corte);
 

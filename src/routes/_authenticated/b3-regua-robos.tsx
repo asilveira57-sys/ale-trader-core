@@ -17,12 +17,12 @@ const dataBr = (d: string | null) => d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : 
 const nomeRobo = (v: string, m: string) => `${variantLabel(v)} ${modeLabel(m)}`;
 
 function Page() {
-  const [pregoes, setPregoes] = useState(15);
+  const [pregoes, setPregoes] = useState<number | null>(null);
   const [passo, setPasso] = useState(2);
   const read = useServerFn(readReguaRobos);
   const q = useQuery({
     queryKey: ["regua-robos", pregoes, passo],
-    queryFn: () => read({ data: { pregoes, passo, reserva: 3, fechamentos: 3 } }),
+    queryFn: () => read({ data: { desde: "2026-11-11", pregoes, passo, reserva: 3, fechamentos: 3 } }),
     staleTime: 60_000,
   });
   const r = q.data;
@@ -38,8 +38,9 @@ function Page() {
         </div>
         <div className="flex flex-wrap gap-2 text-xs">
           <label className="flex items-center gap-1">Pregões
-            <select className="rounded border bg-background px-2 py-1" value={pregoes} onChange={(e) => setPregoes(Number(e.target.value))}>
-              {[10, 15, 20, 30, 60].map((n) => <option key={n} value={n}>{n}</option>)}
+            <select className="rounded border bg-background px-2 py-1" value={pregoes ?? 0} onChange={(e) => setPregoes(Number(e.target.value) || null)}>
+              <option value={0}>todos desde 11/11</option>
+              {[10, 15, 20, 30, 60].map((n) => <option key={n} value={n}>últimos {n}</option>)}
             </select>
           </label>
           <label className="flex items-center gap-1">Robôs por degrau
@@ -66,7 +67,7 @@ function Page() {
 
           <div className="rounded-lg border p-3 text-xs text-muted-foreground">
             <p><b className="text-foreground">Regra.</b> Capital mínimo do degrau = pico de contratos abertos juntos × margem do contrato (R$ {brl(r.margem_contrato)}) + {r.regra.reserva} × a maior queda (ou o pior dia, o que for maior).
-              Base: simulado com freio, por 1 contrato, dos robôs do real, últimos {r.periodo.pregoes} pregões ({dataBr(r.periodo.inicio)} a {dataBr(r.periodo.fim)}).</p>
+              Base: simulado com freio, por 1 contrato, dos robôs do real, {r.periodo.pregoes} pregões desde 11/11 ({dataBr(r.periodo.inicio)} a {dataBr(r.periodo.fim)}).</p>
             <p className="mt-1"><b className="text-foreground">Subir:</b> {r.regra.fechamentos} fechamentos seguidos com a carteira acima do mínimo do próximo degrau, no máximo 1 degrau por semana.
               <b className="ml-2 text-foreground">Descer:</b> na hora, se a carteira ficar abaixo do mínimo da configuração atual.
               Ordem: robôs com melhor resultado em relação ao pior dia dobram primeiro. Taxas da corretora ainda não estão no simulado.</p>

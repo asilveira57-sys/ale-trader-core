@@ -19,8 +19,8 @@ export function ReguaStatusBadge({ r }: { r: ReguaRobos }) {
 export function ReguaAviso() {
   const read = useServerFn(readReguaRobos);
   const q = useQuery({
-    queryKey: ["regua-robos", 15, 2],
-    queryFn: () => read({ data: { pregoes: 15, passo: 2, reserva: 3, fechamentos: 3 } }),
+    queryKey: ["regua-robos", null, 2],
+    queryFn: () => read({ data: { desde: "2026-11-11", pregoes: null, passo: 2, reserva: 3, fechamentos: 3 } }),
     staleTime: 10 * 60_000,
     refetchOnWindowFocus: false,
   });

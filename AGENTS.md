@@ -38,3 +38,4 @@
 - Motivo: reclassificar depois de o preço andar 15% do stop a favor marcava `setup_invalido` em quase toda entrada confirmada (224 entradas, +R$ 4.493 barradas de 11/11 a 01/12, também no real).
 - Indicador NÃO mudou (efeito medido ≈ zero: 592 entradas, −594). Conferir após 5 pregões (08/12).
 - 01/12/2026 (noite): setup congelado na confirmação vale para `price_action`, `vwap` e `mean_reversion` (não para rompimento/range: lá a trava barrava perdedoras). Filtro lateral (`ind_filtro_lateral`) passa a valer também para `rompimento`, usado só com o critério de eficiência (`ind_lateral_faixa_stops = 0`). Reversão à média com alvo na média aceita `mr_min_evidencias` (nulo = todas as 3).
+- Base oficial de análise do dono (01/12/2026): só dados de 11/11/2026 em diante. Antes disso a ferramenta, a configuração e os erros eram outros; não usar como referência em estudos, rankings, régua ou projeções.
