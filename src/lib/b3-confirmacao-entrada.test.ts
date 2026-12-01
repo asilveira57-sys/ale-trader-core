@@ -241,3 +241,22 @@ describe("degraus da confirmação", () => {
     expect(DEGRAUS_PCT_STOP).toContain(15);
   });
 });
+
+describe("criarPendente — setup congelado (01/12/2026)", () => {
+  it("guarda o nome do setup do instante do sinal", () => {
+    const p = criarPendente({
+      side: "buy", precoSinal: 177000, stopPtsFrozen: 240, gainPtsFrozen: 480,
+      cfg: { confirmacao_ativa_simulado: true, confirmacao_pct_stop: 15, confirmacao_janela_s: 180 } as any,
+      aguardaSimulado: true, aguardaReal: false, setupNome: "pa_rompimento_estrutura",
+    });
+    expect(p?.setup_nome).toBe("pa_rompimento_estrutura");
+  });
+  it("sem setup informado fica nulo", () => {
+    const p = criarPendente({
+      side: "sell", precoSinal: 177000, stopPtsFrozen: 240, gainPtsFrozen: 480,
+      cfg: { confirmacao_ativa_simulado: true, confirmacao_pct_stop: 15, confirmacao_janela_s: 180 } as any,
+      aguardaSimulado: true, aguardaReal: false,
+    });
+    expect(p?.setup_nome).toBeNull();
+  });
+});

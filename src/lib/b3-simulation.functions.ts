@@ -5110,7 +5110,17 @@ async function runB3SimulationTickInner(
       // a ordem simulada entra com bloqueado_na_sombra = true (contrafactual)
       // e o espelho para o real fica barrado. Nenhum outro portão muda.
       {
-        const setupNome = String(setupInfo?.name ?? "").trim();
+        // 01/12/2026: no PRICE ACTION, sinal confirmado usa o setup CONGELADO no
+        // instante do sinal. Reclassificar na confirmação (preço já andou 15% do
+        // stop a favor) marcava setup_invalido em quase toda entrada confirmada:
+        // 224 entradas, +R$ 4.493 barradas de 11/11 a 01/12. O sinal só vira
+        // pendente se o setup era válido; pendente antigo sem o campo é tratado
+        // como válido. No indicador nada muda (efeito medido ≈ zero: −594 em 592).
+        const congelaSetupPA = !!pendSimPronto
+          && String((cfg as any).entry_style ?? "") === "price_action";
+        const setupNome = congelaSetupPA
+          ? String((pendSimPronto as any)?.setup_nome ?? "setup_do_sinal").trim()
+          : String(setupInfo?.name ?? "").trim();
         if ((cfg as any).exigir_setup_valido === true
           && (setupNome === "" || setupNome === "no_valid_setup")
           && !freiosNaSombra.includes("setup_invalido")) {
@@ -5276,6 +5286,7 @@ async function runB3SimulationTickInner(
                 // Carimbo do que já aconteceu no lado real neste sinal.
                 realEnviado: realJaEnviadoNoSinal,
                 sobLiberacao: entradaSobLiberacao,
+                setupNome: setupInfo?.name ?? null,
               });
               if (novo) await gravarPendente(novo);
             }

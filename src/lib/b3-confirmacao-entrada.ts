@@ -184,6 +184,10 @@ export type ConfirmacaoPendente = {
   /** Instante (ISO) em que o melhor avanço DENTRO da janela alcançou cada
    *  degrau, em % do stop (chave "15" = 15% do stop). Só medição (24/11/2026). */
   degraus?: Record<string, string>;
+  /** Nome do setup técnico no INSTANTE DO SINAL (01/12/2026). Na confirmação
+   *  o preço já andou a favor e o classificador do tique costuma não reconhecer
+   *  mais o setup; o portão de setup do price action usa este nome congelado. */
+  setup_nome?: string | null;
 };
 
 // ── DEGRAUS DA CONFIRMAÇÃO (24/11/2026, pedido do dono) ─────────────────────
@@ -231,6 +235,7 @@ export function criarPendente(args: {
   simulationOrderId?: string | null;
   realEnviado?: boolean;
   sobLiberacao?: boolean;
+  setupNome?: string | null;
 }): ConfirmacaoPendente | null {
   const exigido = confirmacaoExigidaPts(args.stopPtsFrozen, args.cfg?.confirmacao_pct_stop);
   const preco = Number(args.precoSinal);
@@ -254,6 +259,7 @@ export function criarPendente(args: {
     simulation_order_id: args.simulationOrderId ?? null,
     real_enviado: args.realEnviado === true,
     sob_liberacao: args.sobLiberacao === true,
+    setup_nome: args.setupNome == null ? null : String(args.setupNome),
   };
 }
 
