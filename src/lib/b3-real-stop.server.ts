@@ -218,11 +218,40 @@ export async function loadRealDayResult(supabase: SupabaseClient, userId: string
     const magic = Number(c.magic_number ?? 0);
     if (magic > 0) activeMagics.add(magic);
   }
+  const ticketsComResultado = new Set<string>();
   for (const t of trades) {
     if (t.result_brl == null) continue;
     total += t.result_brl;
     byMagic.set(t.magic_number, (byMagic.get(t.magic_number) ?? 0) + t.result_brl);
     if (t.magic_number > 0) realizedMagics.add(t.magic_number);
+    if (t.broker_ticket) ticketsComResultado.add(String(t.broker_ticket));
+  }
+
+  // 01/12/2026: operação fechada PELA CORRETORA (stop/alvo no servidor) não tem
+  // comando de fechamento, então o razão de comandos não tem o resultado dela.
+  // O resultado apurado fica em b3_live_orders (fechamento_corretora). Soma as
+  // que o razão não cobriu — antes o pico/teto do real enxergava R$ 337 num dia
+  // de R$ 578 (5 operações fechadas pela corretora ficavam de fora).
+  try {
+    const { data: lo } = await (supabase as any).from("b3_live_orders")
+      .select("magic_number, broker_ticket_entry, broker_ticket_exit, net_result_brl, exit_time")
+      .eq("user_id", userId).not("exit_time", "is", null).not("net_result_brl", "is", null)
+      .gte("exit_time", dayStart).range(0, 999);
+    for (const o of (lo ?? []) as any[]) {
+      if (saoPauloDate(new Date(o.exit_time)) !== today) continue;
+      const tk = o.broker_ticket_entry == null ? null : String(o.broker_ticket_entry);
+      const tkSaida = o.broker_ticket_exit == null ? null : String(o.broker_ticket_exit);
+      // O razão guarda o ticket do comando de FECHAMENTO; a ordem guarda os dois.
+      if ((tk && ticketsComResultado.has(tk)) || (tkSaida && ticketsComResultado.has(tkSaida))) continue;
+      const v = Number(o.net_result_brl);
+      if (!Number.isFinite(v)) continue;
+      const mg = Number(o.magic_number ?? 0);
+      total += v;
+      if (mg > 0) { byMagic.set(mg, (byMagic.get(mg) ?? 0) + v); realizedMagics.add(mg); }
+      if (tk) ticketsComResultado.add(tk);
+    }
+  } catch (e) {
+    console.error("[real-day-result] ordens fechadas pela corretora:", (e as Error).message);
   }
 
   for (const p of ((stateRes.data as any)?.posicoes ?? []) as any[]) {
