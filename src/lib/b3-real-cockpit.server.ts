@@ -324,6 +324,22 @@ export function sentidoDe(brokerNet: number, ledgerNet: number): "A" | "B" {
   return Math.abs(brokerNet) > Math.abs(ledgerNet) ? "A" : "B";
 }
 
+/**
+ * 02/12/2026: o executor manda `aberta_em` com o relógio do servidor da XP
+ * (horário de Brasília) rotulado como UTC — a tela mostrava "aberta desde 07:07"
+ * para uma posição das 10:07. Reinterpreta como -03:00. Se o resultado cair no
+ * futuro (executor já corrigido), mantém o valor original.
+ */
+export function abertaEmBrt(raw: unknown, nowMs: number = Date.now()): string | null {
+  if (raw == null || raw === "") return null;
+  const txt = String(raw);
+  if (!/(Z|\+00:00)$/.test(txt)) return txt;
+  const base = txt.replace(/(Z|\+00:00)$/, "");
+  const ms = Date.parse(`${base}-03:00`);
+  if (!Number.isFinite(ms) || ms > nowMs + 60_000) return txt;
+  return new Date(ms).toISOString();
+}
+
 export function buildBrokerState(
   row: any | null | undefined,
   ledgerPositions: { root: string; side: "buy" | "sell"; quantity: number; magic_number: number }[],
@@ -348,7 +364,7 @@ export function buildBrokerState(
         profit_brl: p.resultado == null ? null : Number(p.resultado),
         magic_number: p.magic == null ? null : Number(p.magic),
         ticket: p.ticket ?? null,
-        opened_at: p.aberta_em ?? null,
+        opened_at: abertaEmBrt(p.aberta_em, nowMs),
         tick_size: profile.tick_size,
         point_value_brl: profile.point_value_brl,
       };

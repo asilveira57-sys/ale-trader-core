@@ -23,3 +23,16 @@ describe("rotuloMagic", () => {
     expect(rotuloMagic(13001)).toBeNull();
   });
 });
+
+import { abertaEmBrt } from "./b3-real-cockpit.server";
+describe("abertaEmBrt", () => {
+  it("relógio da XP rotulado como UTC vira -03:00", () => {
+    const agora = Date.parse("2026-12-02T13:10:00Z");
+    expect(abertaEmBrt("2026-12-02T10:07:16Z", agora)).toBe("2026-12-02T13:07:16.000Z");
+  });
+  it("não mexe se ficaria no futuro ou vazio", () => {
+    const agora = Date.parse("2026-12-02T13:10:00Z");
+    expect(abertaEmBrt("2026-12-02T13:07:16Z", agora)).toBe("2026-12-02T13:07:16Z");
+    expect(abertaEmBrt(null, agora)).toBeNull();
+  });
+});
