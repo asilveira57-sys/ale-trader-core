@@ -933,6 +933,11 @@ function CockpitPage() {
               REAL: {r.autorizados} {r.autorizados === 1 ? "robô autorizado" : "robôs autorizados"} · {r.abertas} com posição aberta · resultado do dia{" "}
               <span className={moneyColor(r.resultado_brl ?? 0)}>{SIGNED_HDR(r.resultado_brl ?? 0)}</span>
               {r.travado && <> · TRAVADO por {r.trava_tipo === "meta_ganho" ? "meta de ganho" : "teto de perda"}{hora ? ` às ${hora}` : ""}</>}
+              {(r.travas_sim ?? []).map((t: any) => (
+                <span key={t.symbol}> · {t.symbol}: disjuntor simulado {t.liberado_em
+                  ? `liberado às ${new Date(t.liberado_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })} — real apto`
+                  : `travou o real às ${t.hora}`}</span>
+              ))}
             </div>
           );
         })()}

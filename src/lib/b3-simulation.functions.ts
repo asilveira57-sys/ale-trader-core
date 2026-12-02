@@ -7376,10 +7376,22 @@ export const getB3CockpitOverview = createServerFn({ method: "GET" })
     const { data: peakRow } = await (supabase as any).from("b3_real_account_peak")
       .select("circuit_result_brl, circuit_armed, circuit_kind, circuit_armed_at")
       .eq("user_id", userId).eq("session_date", sessionDate).maybeSingle();
+    // 02/12/2026: resultado do dia direto das ordens reais fechadas hoje (o campo do
+    // disjuntor diário só existe depois que ele é avaliado e mostrava R$ 0,00), e o
+    // estado da trava do disjuntor simulado por ativo (disparo e liberação manual).
+    const diaIni = new Date(`${sessionDate}T00:00:00-03:00`).toISOString();
+    const { data: realHoje } = await (supabase as any).from("b3_live_orders")
+      .select("net_result_brl").eq("user_id", userId).gte("exit_time", diaIni).range(0, 999);
+    const resultadoHoje = ((realHoje ?? []) as any[]).reduce((a, r) => a + Number(r.net_result_brl ?? 0), 0);
+    const { data: travas } = await (supabase as any).from("b3_disjuntor_sim_trava")
+      .select("symbol, disparou_em_brt, motivo, liberado_em").eq("user_id", userId).eq("data", sessionDate);
     const real_resumo = {
       autorizados: authByKey.size,
       abertas: realOpenKeys.size,
-      resultado_brl: peakRow?.circuit_result_brl == null ? null : Number(peakRow.circuit_result_brl),
+      resultado_brl: Math.round(resultadoHoje * 100) / 100,
+      travas_sim: ((travas ?? []) as any[]).filter((t) => t.disparou_em_brt).map((t) => ({
+        symbol: t.symbol, hora: String(t.disparou_em_brt).slice(0, 5), motivo: t.motivo ?? null, liberado_em: t.liberado_em ?? null,
+      })),
       travado: peakRow?.circuit_armed === true,
       trava_tipo: peakRow?.circuit_kind ?? null,
       trava_em: peakRow?.circuit_armed_at ?? null,
