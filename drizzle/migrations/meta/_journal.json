@@ -477,6 +477,13 @@
       "when": 1796163000000,
       "tag": "0068_win_vwap_mr_rompimento_rodada1",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1796210000000,
+      "tag": "0069_taxa_win_nota_xp",
+      "breakpoints": true
     }
   ]
 }

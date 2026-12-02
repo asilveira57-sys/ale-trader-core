@@ -45,7 +45,7 @@ export function CarteiraRealPanel({ apuracao }: { apuracao?: any }) {
           <div className="font-mono text-lg">{BRL(c.declarado_brl)}</div>
           {c.data_corte && <div className="text-xs text-muted-foreground">declarado em {String(c.data_corte).slice(8, 10)}/{String(c.data_corte).slice(5, 7)}</div>}
         </div>
-        <div><div className="text-xs text-muted-foreground">Resultado desde a declaração ({c.ordens_fechadas} ordens)</div><div className={`font-mono text-lg ${unknown ? "text-warning" : cor(c.realizado_brl)}`}>{unknown ? `${BRL(c.realizado_brl)} apurado · RESULTADO DESCONHECIDO` : BRL(c.realizado_brl)}</div></div>
+        <div><div className="text-xs text-muted-foreground">Resultado desde a declaração ({c.ordens_fechadas} ordens)</div><div className={`font-mono text-lg ${unknown ? "text-warning" : cor(c.realizado_brl)}`}>{unknown ? `${BRL(c.realizado_brl)} apurado · RESULTADO DESCONHECIDO` : BRL(c.realizado_brl)}</div>{(c as any).custos_b3_brl != null && <div className="text-[11px] text-muted-foreground">bruto {BRL((c as any).realizado_bruto_brl)} · taxas B3 −{BRL((c as any).custos_b3_brl)} · IR retido −{BRL((c as any).irrf_retido_brl)}</div>}</div>
         <div><div className="text-xs text-muted-foreground">Capital operacional</div><div className={`font-mono text-2xl font-bold ${unknown ? "text-warning" : cor(c.capital_operacional_brl)}`}>{unknown ? "DESCONHECIDO" : BRL(c.capital_operacional_brl)}</div></div>
       </div>
       {(c as any).ordens_sem_resultado > 0 && (
