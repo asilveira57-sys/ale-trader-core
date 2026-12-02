@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useVisibleRefetchInterval } from "@/hooks/use-visible-refetch-interval";
 import { useModeApelidos } from "@/hooks/use-mode-apelidos";
+import { rotuloMagic } from "@/lib/b3-magic-rotulo";
 import { useRealAlerts } from "@/hooks/use-real-alerts";
 import { DisjuntorManualPanel } from "@/components/b3/DisjuntorManualPanel";
 import { Copy } from "lucide-react";
@@ -870,10 +871,10 @@ function CockpitRealPage() {
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
                 <div className="min-w-0">
                   <p className="truncate text-2xl font-black tracking-tight text-foreground">
-                    {p.mode ? apelidos.nick(p.mode) : `magic ${p.magic_number ?? "?"}`}
+                    {rotuloMagic(p.magic_number, apelidos.nick)?.texto ?? `magic ${p.magic_number ?? "?"}`}
                   </p>
                   <p className="truncate text-[12px] font-semibold text-muted-foreground">
-                    {p.variant ? (VARIANT_LABEL[p.variant] ?? p.variant) : "robô não identificado"} · {sideLabel(p.side)} {p.quantity}x {p.symbol}
+                    {sideLabel(p.side)} {p.quantity}x {p.symbol} · magic {p.magic_number ?? "?"}
                   </p>
                 </div>
                 <p className={`shrink-0 text-xl font-black ${money(p.profit_brl)}`}>
@@ -1154,8 +1155,7 @@ function CockpitRealPage() {
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="text-lg font-black tracking-tight">
-                          {p.mode ? apelidos.nick(p.mode) : `magic ${p.magic_number ?? "?"}`}
-                          <span className="ml-2 text-sm font-semibold text-muted-foreground">{p.variant ? (VARIANT_LABEL[p.variant] ?? p.variant) : ""}</span>
+                          {rotuloMagic(p.magic_number, apelidos.nick)?.texto ?? `magic ${p.magic_number ?? "?"}`}
                         </p>
                         <p className="text-sm font-bold">{sideLabel(p.side)} {p.quantity}x {p.symbol}</p>
                         <p className="text-[11px] text-muted-foreground">
@@ -1355,7 +1355,7 @@ function CockpitRealPage() {
                       <th className="py-1 text-right">Qtd</th>
                       <th className="py-1 text-left">Ativo</th>
                       <th className="py-1 text-left">Robô</th>
-                      <th className="py-1 text-right">Magic</th>
+                      <th className="py-1 text-right">Robô · magic</th>
                       <th className="py-1 text-right">Preço exec.</th>
                       <th className="py-1 text-right">Entrada</th>
                       <th className="py-1 text-right">Saída</th>
@@ -1377,7 +1377,7 @@ function CockpitRealPage() {
                           <td className="py-1 text-right">{o.quantity}</td>
                           <td className="py-1">{o.symbol}</td>
                           <td className="py-1 text-muted-foreground">{VARIANT_LABEL[o.variant] ?? o.variant} · {apelidos.nick(o.mode)}</td>
-                          <td className="py-1 text-right font-mono">{o.magic_number || "—"}</td>
+                          <td className="py-1 text-right"><span className="font-semibold">{rotuloMagic(o.magic_number, apelidos.nick)?.texto ?? ""}</span> <span className="font-mono text-[10px] text-muted-foreground">{o.magic_number || "—"}</span></td>
                           <td className="py-1 text-right font-mono font-semibold">{o.filled_price == null ? "—" : PX(o.filled_price, o.tick_size)}</td>
                           <td className="py-1 text-right font-mono">{failed || o.trade_entry_price == null ? "—" : PX(o.trade_entry_price, o.tick_size)}</td>
                           <td className="py-1 text-right font-mono">{failed || o.trade_exit_price == null ? "—" : PX(o.trade_exit_price, o.tick_size)}</td>
@@ -1753,7 +1753,7 @@ function CockpitRealPage() {
                 {brokerPositions.length ? (
                   brokerPositions.map((p) => (
                     <p key={`z-${p.symbol}-${p.ticket ?? p.magic_number}`} className="text-sm font-semibold text-foreground">
-                      {p.mode ? `${apelidos.nick(p.mode)}: ` : ""}{sideLabel(p.side === "buy" ? "sell" : "buy")} {p.quantity}x {p.symbol} a mercado, resultado atual{" "}
+                      {rotuloMagic(p.magic_number, apelidos.nick) ? `${rotuloMagic(p.magic_number, apelidos.nick)!.texto}: ` : ""}{sideLabel(p.side === "buy" ? "sell" : "buy")} {p.quantity}x {p.symbol} a mercado, resultado atual{" "}
                       <span className={money(p.profit_brl)}>{p.profit_brl == null ? "—" : SIGNED_BRL(p.profit_brl)}</span>
                     </p>
                   ))
