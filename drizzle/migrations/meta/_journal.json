@@ -498,6 +498,13 @@
       "when": 1796218400000,
       "tag": "0071_disjuntor_sim_liberacao_manual",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1796304800000,
+      "tag": "0072_trailing_pa_enoir",
+      "breakpoints": true
     }
   ]
 }
