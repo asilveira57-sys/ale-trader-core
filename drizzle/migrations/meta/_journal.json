@@ -512,6 +512,13 @@
       "when": 1796391200000,
       "tag": "0073_janela_noticia",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1796477600000,
+      "tag": "0074_janela_noticia_15min",
+      "breakpoints": true
     }
   ]
 }
