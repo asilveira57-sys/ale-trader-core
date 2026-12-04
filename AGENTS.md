@@ -45,3 +45,8 @@
 - PA agressivo/equilibrado/semi_agressivo (WIN): ativação 1,5× stop, devolução 0,4× stop.
 - PA SC Enoir: ativação 1,0× stop, devolução 0,4× stop; zero a zero de 130 pts mantido.
 - Indicador NÃO alterado (simulação inconsistente entre metades). Conferir em 11/12.
+
+## Janela de notícia (04/12/2026, migration 0073)
+- Eventos em `b3_calendario_noticias` (UTC; payroll/CPI 10 min antes e 5 depois, FOMC 10 antes e 40 depois). Entrada nova dentro da janela vira freio em sombra `noticia`: simulado entra marcado, real barrado; vale para todas as modalidades e ativos; posição aberta segue normal. Log `janela_noticia_sombra` (fora da retenção de 4 dias).
+- Motivo: payroll de 04/12 (WIN +540 pts em segundos às 10:30) — 5 indicadores vendidos às 10:22 pararam com stop escorregando 95–280 pts (−R$ 435).
+- Calendário semeado até 17/03/2027; cadastrar novos eventos (BLS, Fed) antes de vencer. Horário de verão dos EUA a partir de 14/03/2027 muda 8:30 ET para 12:30 UTC.

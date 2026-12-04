@@ -505,6 +505,13 @@
       "when": 1796304800000,
       "tag": "0072_trailing_pa_enoir",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1796391200000,
+      "tag": "0073_janela_noticia",
+      "breakpoints": true
     }
   ]
 }

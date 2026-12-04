@@ -2,6 +2,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { rootSymbol, FREIO_LABEL } from "./b3-format";
 import { avaliarFiltroLateral } from "./b3-filtro-lateral";
+import { eventoNaJanela, carregarEventosNoticia } from "./b3-janela-noticia";
 import { buildCockpitFilter, cockpitKeep, cockpitRootSymbol } from "./b3-cockpit-filter";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -5170,6 +5171,29 @@ async function runB3SimulationTickInner(
             estagio: "filtro_lateral_sombra",
             motivo: `Filtro lateral (SOMBRA — entrada liberada no simulado, real barrado): ${lat.motivo}`.slice(0, 500),
             detalhe: { sombra: true, side: effectiveSide, eficiencia: lat.eficiencia, faixa_pts: lat.faixa_pts, posicao: lat.posicao },
+          });
+        }
+      }
+
+      // ── JANELA DE NOTÍCIA (04/12/2026, migration 0073) ──
+      // Evento cadastrado em b3_calendario_noticias (payroll, CPI, FOMC): de
+      // `antes_min` antes até `depois_min` depois, entrada nova vira freio EM
+      // SOMBRA `noticia` — simulado entra marcado (contrafactual), real barrado.
+      // Vale para todas as modalidades e ativos. Posição aberta segue normal.
+      if ((decision.final === "approved" || pendSimPronto) && !freiosNaSombra.includes("noticia")) {
+        const evNoticia = eventoNaJanela(await carregarEventosNoticia(supabase), Date.now());
+        if (evNoticia) {
+          freiosNaSombra.push("noticia");
+          entradaEmSombra = true;
+          freiosBarrandoReal = [...freiosBarrandoReal, "noticia"];
+          espelhoBarradoPorFreio = true;
+          entradaSobLiberacao = false;
+          entryStageRows.push({
+            user_id: userId, simulation_run_id: runId, simulation_mode_id: m.id, mode,
+            symbol: asset.symbol, entry_style: String((cfg as any).entry_style ?? "indicador"),
+            estagio: "janela_noticia_sombra",
+            motivo: `Janela de notícia (SOMBRA — entrada liberada no simulado, real barrado): ${evNoticia.evento} às ${new Date(evNoticia.inicio_utc).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" })}`.slice(0, 500),
+            detalhe: { sombra: true, side: effectiveSide, evento: evNoticia.evento, inicio_utc: evNoticia.inicio_utc },
           });
         }
       }
